@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const {
   default: makeWASocket,
   useMultiFileAuthState,
@@ -17,6 +19,8 @@ const {
 } = require("./handlers/menu");
 
 const { moreProjects } = require("./data/tools");
+const { handleAI } = require("./handlers/ai");
+const { handlePlay } = require("./handlers/play");
 
 const sessions = {};
 
@@ -62,7 +66,7 @@ async function startBot() {
     for (const msg of messages) {
       if (msg.key.fromMe) continue;
       if (msg.key.remoteJid === "status@broadcast") continue;
-
+      if (msg.key.remoteJid.endsWith("@g.us")) continue;
       const jid = msg.key.remoteJid;
       const raw = (
         msg.message?.conversation ||
@@ -78,8 +82,21 @@ async function startBot() {
 
       try {
 
-        // Global resets
-        if (["menu", "hi", "hello", "start", "hey"].includes(input) && session.state === "main") {
+        // ── COMMANDS (work from anywhere) ──────────────
+        if (input.startsWith("!ai")) {
+          const query = raw.slice(3).trim();
+          await handleAI(sock, jid, query);
+          continue;
+        }
+
+        if (input.startsWith("!play")) {
+          const query = raw.slice(5).trim();
+          await handlePlay(sock, jid, query);
+          continue;
+        }
+
+        // ── Global resets ──────────────────────────────
+        if (["menu", "hi", "hello", "start", "hey"].includes(input)) {
           sessions[jid] = { state: "main" };
           await sendWelcome(sock, jid);
           continue;

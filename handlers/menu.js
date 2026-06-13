@@ -13,6 +13,10 @@ async function sendWelcome(sock, jid) {
     `${D}\n` +
     `_Tools · Apps · Projects_\n` +
     `_Built from scratch. Free to use._\n\n` +
+    `✨ *Special Commands:*\n` +
+    `  🤖 *!ai* _your question_ — Ask AI anything\n` +
+    `  🎵 *!play* _song name_ — Play music in chat\n\n` +
+    `${T}\n` +
     `*Pick a category:*\n\n` +
     categories.map((cat, i) =>
       `  *${i + 1}.* ${cat.emoji} *${cat.title}*`
@@ -21,7 +25,13 @@ async function sendWelcome(sock, jid) {
     `${T}\n` +
     `_Reply with a number to continue_`;
 
-  await sock.sendMessage(jid, { text });
+  const menuImagePath = path.join(ASSETS, "menu.jpg");
+  try {
+    const imageBuffer = fs.readFileSync(menuImagePath);
+    await sock.sendMessage(jid, { image: imageBuffer, caption: text });
+  } catch {
+    await sock.sendMessage(jid, { text });
+  }
 }
 
 // ── MAIN MENU ─────────────────────────────────────────────
@@ -103,7 +113,7 @@ async function sendMoreProjects(sock, jid) {
       `       _${p.description}_`
     ).join("\n") + "\n\n" +
     `${T}\n` +
-    `💻 https://wa.link/kh0lfc\n\n` +
+    `💻 github.com/umarj-max\n\n` +
     `  *0.*  🏠 Main Menu`;
 
   await sock.sendMessage(jid, { text });
